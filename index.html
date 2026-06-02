@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BuildFlow — Full Stack App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --mocha:      #A5856E;
+      --mocha-dark: #8a6d59;
+      --blue:       #A0D4E0;
+      --grey:       #F2F0EA;
+      --grey-dark:  #e4e1d8;
+      --ink:        #2c2420;
+      --ink-soft:   #5a4f48;
+      --white:      #ffffff;
+      --green:      #4caf7d;
+      --red:        #e05c5c;
+      --radius:     12px;
+      --shadow:     0 4px 24px rgba(44,36,32,.10);
+      --shadow-lg:  0 12px 48px rgba(44,36,32,.16);
+      --nav-h:      64px;
+      --transition: .3s cubic-bezier(.4,0,.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Roboto', sans-serif; background: var(--grey); color: var(--ink); overflow-x: hidden; }
+    h1,h2,h3 { font-family: 'Montserrat', sans-serif; font-weight: 800; line-height: 1.15; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    p { color: var(--ink-soft); font-weight: 300; }
+
+    .container { width: min(1120px, 92%); margin-inline: auto; }
+    .section-label { font-family:'Montserrat',sans-serif; font-size:.75rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:var(--mocha); margin-bottom:.5rem; }
+
+    /* ── NAV ── */
+    header { position:fixed; top:0; left:0; right:0; z-index:100; height:var(--nav-h); background:rgba(242,240,234,.95); backdrop-filter:blur(12px); border-bottom:1px solid var(--grey-dark); transition:box-shadow var(--transition); }
+    header.scrolled { box-shadow:var(--shadow); }
+    nav { display:flex; align-items:center; justify-content:space-between; height:100%; }
+    .nav-logo { font-family:'Montserrat',sans-serif; font-weight:800; font-size:1.3rem; display:flex; align-items:center; gap:.4rem; }
+    .nav-logo span { width:26px; height:26px; background:var(--mocha); border-radius:6px; display:inline-block; }
+    .nav-links { display:none; gap:1.75rem; }
+    .nav-links a { font-family:'Montserrat',sans-serif; font-weight:600; font-size:.85rem; color:var(--ink-soft); transition:color var(--transition); }
+    .nav-links a:hover { color:var(--mocha); }
+    .hamburger { display:flex; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:6px; border-radius:6px; }
+    .hamburger span { display:block; width:24px; height:2px; background:var(--ink); border-radius:2px; transition:var(--transition); }
+    .hamburger[aria-expanded="true"] span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+    .hamburger[aria-expanded="true"] span:nth-child(2) { opacity:0; }
+    .hamburger[aria-expanded="true"] span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+    .mobile-menu { display:none; position:fixed; top:var(--nav-h); left:0; right:0; background:var(--grey); padding:1.5rem; z-index:99; flex-direction:column; gap:1rem; border-bottom:1px solid var(--grey-dark); box-shadow:var(--shadow-lg); }
+    .mobile-menu.open { display:flex; }
+    .mobile-menu a { font-family:'Montserrat',sans-serif; font-weight:600; color:var(--ink); padding:.4rem 0; border-bottom:1px solid var(--grey-dark); }
+    @media(min-width:768px){ .nav-links{display:flex;} .hamburger{display:none;} }
+
+    /* ── BUTTONS ── */
+    .btn { display:inline-flex; align-items:center; gap:.5rem; padding:.7rem 1.6rem; border-radius:50px; font-family:'Montserrat',sans-serif; font-weight:600; font-size:.9rem; cursor:pointer; border:none; transition:var(--transition); }
+    .btn-primary { background:var(--mocha); color:var(--white); }
+    .btn-primary:hover { background:var(--mocha-dark); transform:translateY(-2px); box-shadow:var(--shadow); }
+    .btn-outline { background:transparent; color:var(--mocha); border:2px solid var(--mocha); }
+    .btn-outline:hover { background:var(--mocha); color:var(--white); }
+    .btn-danger  { background:var(--red); color:var(--white); padding:.4rem .9rem; font-size:.8rem; }
+    .btn-danger:hover  { background:#c94f4f; transform:translateY(-1px); }
+    .btn-edit   { background:var(--blue); color:var(--ink); padding:.4rem .9rem; font-size:.8rem; }
+    .btn-edit:hover { background:var(--mocha); color:var(--white); transform:translateY(-1px); }
+    .btn-sm { padding:.5rem 1.1rem; font-size:.82rem; }
+
+    /* ── HERO ── */
+    #hero { padding-top:calc(var(--nav-h) + 4.5rem); padding-bottom:4rem; min-height:100svh; display:grid; place-items:center;
+      background: radial-gradient(ellipse 70% 60% at 80% 20%, rgba(160,212,224,.35) 0%, transparent 60%), radial-gradient(ellipse 50% 40% at 10% 80%, rgba(165,133,110,.15) 0%, transparent 60%), var(--grey); }
+    .hero-inner { display:grid; gap:3rem; align-items:center; }
+    .hero-badge { display:inline-flex; align-items:center; gap:.5rem; background:var(--white); border:1px solid var(--grey-dark); border-radius:50px; padding:.3rem .9rem; font-size:.78rem; font-family:'Montserrat',sans-serif; font-weight:600; color:var(--mocha); box-shadow:var(--shadow); width:fit-content; margin-bottom:.9rem; }
+    .hero-badge .dot { width:8px; height:8px; background:var(--mocha); border-radius:50%; animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.5;transform:scale(1.4);} }
+    .hero-text h1 { font-size:clamp(2.2rem,5vw,4rem); margin-bottom:1.1rem; }
+    .hero-text h1 em { font-style:normal; color:var(--mocha); }
+    .hero-text p  { font-size:1.05rem; max-width:50ch; margin-bottom:1.75rem; }
+    .hero-cta     { display:flex; gap:1rem; flex-wrap:wrap; }
+
+    /* Live stats bar */
+    .stats-bar { display:flex; gap:1.5rem; flex-wrap:wrap; margin-top:2rem; padding:1.25rem 1.5rem; background:var(--white); border-radius:var(--radius); border:1px solid var(--grey-dark); box-shadow:var(--shadow); }
+    .stat-item { text-align:center; }
+    .stat-item strong { display:block; font-family:'Montserrat',sans-serif; font-size:1.5rem; font-weight:800; color:var(--mocha); }
+    .stat-item span { font-size:.75rem; color:var(--ink-soft); }
+    .stat-loading { opacity:.4; }
+
+    @media(min-width:768px){ .hero-inner{grid-template-columns:1fr 1fr;} }
+
+    /* ── API DEMO PANEL ── */
+    #api-demo { padding:5rem 0; background:var(--white); }
+    .demo-grid { display:grid; gap:2rem; }
+    @media(min-width:768px){ .demo-grid{grid-template-columns:1fr 1fr;} }
+    @media(min-width:1024px){ .demo-grid{grid-template-columns:1fr 1fr 1fr;} }
+
+    .demo-card { background:var(--grey); border-radius:var(--radius); border:1px solid var(--grey-dark); overflow:hidden; transition:transform var(--transition), box-shadow var(--transition); }
+    .demo-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-lg); }
+    .demo-card-head { padding:1rem 1.25rem; display:flex; align-items:center; gap:.6rem; border-bottom:1px solid var(--grey-dark); background:var(--white); }
+    .method-badge { font-family:'Montserrat',sans-serif; font-size:.7rem; font-weight:800; padding:.25rem .6rem; border-radius:4px; letter-spacing:.05em; }
+    .get  { background:rgba(76,175,125,.15); color:#2e7d57; }
+    .post { background:rgba(160,212,224,.3); color:#2a7d8e; }
+    .put  { background:rgba(255,193,7,.2); color:#856404; }
+    .del  { background:rgba(224,92,92,.15); color:#b33a3a; }
+    .endpoint-path { font-family:'Courier New',monospace; font-size:.8rem; color:var(--ink-soft); }
+    .demo-card-body { padding:1.25rem; }
+
+    /* ── USERS TABLE ── */
+    #users-section { padding:5rem 0; }
+    .section-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:2rem; }
+    .section-head h2 { font-size:clamp(1.4rem,3vw,2rem); }
+    .search-bar { display:flex; gap:.5rem; }
+    .search-bar input { padding:.55rem 1rem; border:1.5px solid var(--grey-dark); border-radius:50px; font-family:'Roboto',sans-serif; font-size:.88rem; background:var(--white); outline:none; transition:border-color var(--transition); width:200px; }
+    .search-bar input:focus { border-color:var(--mocha); }
+
+    .table-wrap { overflow-x:auto; border-radius:var(--radius); border:1px solid var(--grey-dark); box-shadow:var(--shadow); }
+    table { width:100%; border-collapse:collapse; background:var(--white); }
+    thead { background:var(--ink); color:var(--white); }
+    th { padding:.85rem 1.1rem; text-align:left; font-family:'Montserrat',sans-serif; font-size:.78rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; white-space:nowrap; }
+    td { padding:.8rem 1.1rem; border-bottom:1px solid var(--grey); font-size:.88rem; vertical-align:middle; }
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background:rgba(165,133,110,.04); }
+
+    .role-badge { display:inline-block; padding:.2rem .65rem; border-radius:50px; font-family:'Montserrat',sans-serif; font-size:.7rem; font-weight:700; }
+    .role-admin  { background:rgba(165,133,110,.2); color:var(--mocha-dark); }
+    .role-editor { background:rgba(160,212,224,.35); color:#2a7d8e; }
+    .role-viewer { background:rgba(242,240,234,1); color:var(--ink-soft); border:1px solid var(--grey-dark); }
+
+    .td-actions { display:flex; gap:.4rem; }
+    .empty-state { padding:3rem; text-align:center; color:var(--ink-soft); font-style:italic; }
+
+    /* ── FORMS ── */
+    #forms-section { padding:5rem 0; background:var(--white); }
+    .forms-grid { display:grid; gap:2rem; }
+    @media(min-width:768px){ .forms-grid{grid-template-columns:1fr 1fr;} }
+
+    .form-card { background:var(--grey); border-radius:var(--radius); padding:2rem; border:1px solid var(--grey-dark); }
+    .form-card h3 { margin-bottom:1.5rem; font-size:1.1rem; display:flex; align-items:center; gap:.5rem; }
+
+    .form-group { margin-bottom:1.1rem; }
+    .form-group label { display:block; font-family:'Montserrat',sans-serif; font-size:.78rem; font-weight:600; color:var(--ink-soft); margin-bottom:.35rem; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea { width:100%; padding:.65rem .9rem; border:1.5px solid var(--grey-dark); border-radius:8px; font-family:'Roboto',sans-serif; font-size:.9rem; background:var(--white); outline:none; transition:border-color var(--transition); color:var(--ink); }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color:var(--mocha); }
+    .form-group textarea { resize:vertical; min-height:90px; }
+
+    /* ── TOAST ── */
+    #toast-container { position:fixed; bottom:1.5rem; right:1.5rem; z-index:999; display:flex; flex-direction:column; gap:.5rem; }
+    .toast { padding:.75rem 1.25rem; border-radius:10px; font-family:'Montserrat',sans-serif; font-size:.85rem; font-weight:600; color:var(--white); box-shadow:var(--shadow-lg); animation:toastIn .3s ease; min-width:240px; display:flex; align-items:center; gap:.6rem; }
+    .toast.success { background:var(--green); }
+    .toast.error   { background:var(--red); }
+    .toast.info    { background:var(--mocha); }
+    @keyframes toastIn { from{opacity:0;transform:translateX(20px);} to{opacity:1;transform:translateX(0);} }
+
+    /* ── MODAL ── */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(44,36,32,.5); z-index:200; place-items:center; backdrop-filter:blur(4px); }
+    .modal-overlay.open { display:grid; }
+    .modal { background:var(--white); border-radius:var(--radius); padding:2rem; width:min(480px,92%); box-shadow:var(--shadow-lg); }
+    .modal h3 { margin-bottom:1.5rem; font-size:1.1rem; }
+    .modal-actions { display:flex; gap:.75rem; justify-content:flex-end; margin-top:1.5rem; }
+
+    /* ── API RESPONSE VIEWER ── */
+    .response-box { background:var(--ink); color:#a8d5a2; border-radius:8px; padding:1rem; font-family:'Courier New',monospace; font-size:.78rem; line-height:1.6; max-height:160px; overflow-y:auto; margin-top:.75rem; display:none; }
+    .response-box.visible { display:block; }
+
+    /* ── FOOTER ── */
+    footer { background:var(--ink); color:rgba(255,255,255,.5); padding:2.5rem 0; text-align:center; font-size:.85rem; }
+    footer strong { color:var(--mocha); }
+
+    :focus-visible { outline:2px solid var(--mocha); outline-offset:3px; border-radius:4px; }
+    @media(prefers-reduced-motion:reduce){ *,*::before,*::after{ animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+
+<!-- Toast Container -->
+<div id="toast-container" aria-live="polite"></div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h3 id="modal-title">✏️ Edit User</h3>
+    <input type="hidden" id="edit-id" />
+    <div class="form-group">
+      <label for="edit-name">Full Name</label>
+      <input type="text" id="edit-name" placeholder="Full name" />
+    </div>
+    <div class="form-group">
+      <label for="edit-email">Email Address</label>
+      <input type="email" id="edit-email" placeholder="email@example.com" />
+    </div>
+    <div class="form-group">
+      <label for="edit-role">Role</label>
+      <select id="edit-role">
+        <option value="viewer">Viewer</option>
+        <option value="editor">Editor</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="submitEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── HEADER ── -->
+<header id="site-header">
+  <nav class="container" aria-label="Primary navigation">
+    <a href="#hero" class="nav-logo"><span aria-hidden="true"></span>BuildFlow</a>
+    <ul class="nav-links">
+      <li><a href="#api-demo">API Demo</a></li>
+      <li><a href="#users-section">Users</a></li>
+      <li><a href="#forms-section">Forms</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+</header>
+
+<nav class="mobile-menu" id="mobile-menu">
+  <a href="#api-demo"      onclick="closeMobile()">API Demo</a>
+  <a href="#users-section" onclick="closeMobile()">Users</a>
+  <a href="#forms-section" onclick="closeMobile()">Forms</a>
+</nav>
+
+<main id="main">
+
+  <!-- ── HERO ── -->
+  <section id="hero" aria-labelledby="hero-heading">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-text">
+          <div class="hero-badge"><span class="dot"></span>API Connected & Live</div>
+          <h1 id="hero-heading">Project 1 + 2<br/><em>Full Stack</em><br/>BuildFlow</h1>
+          <p>Frontend (Project 1) now powered by a real Node.js + Express REST API (Project 2). Live data, real endpoints, proper validation.</p>
+          <div class="hero-cta">
+            <a href="#users-section" class="btn btn-primary">View Users →</a>
+            <a href="#api-demo" class="btn btn-outline">API Explorer</a>
+          </div>
+          <!-- Live stats from API -->
+          <div class="stats-bar" id="stats-bar">
+            <div class="stat-item">
+              <strong id="stat-users" class="stat-loading">...</strong>
+              <span>Total Users</span>
+            </div>
+            <div class="stat-item">
+              <strong id="stat-contacts" class="stat-loading">...</strong>
+              <span>Messages</span>
+            </div>
+            <div class="stat-item">
+              <strong id="stat-admins" class="stat-loading">...</strong>
+              <span>Admins</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual -->
+        <div style="background:var(--white);border-radius:20px;padding:1.5rem;box-shadow:var(--shadow-lg);border:1px solid var(--grey-dark);">
+          <div style="background:var(--ink);border-radius:10px;padding:1rem;">
+            <div style="display:flex;gap:.4rem;margin-bottom:.75rem;">
+              <span style="width:10px;height:10px;border-radius:50%;background:#ff6057;"></span>
+              <span style="width:10px;height:10px;border-radius:50%;background:#ffc12f;"></span>
+              <span style="width:10px;height:10px;border-radius:50%;background:#28c840;"></span>
+            </div>
+            <div style="font-family:'Courier New',monospace;font-size:.78rem;color:#a8d5a2;line-height:1.9;">
+              <div><span style="color:#7ec8e3;">GET</span> /api/users → <span style="color:#ffc12f;">200 OK</span></div>
+              <div><span style="color:#90ee90;">POST</span> /api/users → <span style="color:#ffc12f;">201 Created</span></div>
+              <div><span style="color:#ffb347;">PUT</span> /api/users/1 → <span style="color:#ffc12f;">200 OK</span></div>
+              <div><span style="color:#ff7f7f;">DELETE</span> /api/users/2 → <span style="color:#ffc12f;">200 OK</span></div>
+              <div><span style="color:#90ee90;">POST</span> /api/contact → <span style="color:#ffc12f;">201 Created</span></div>
+              <div style="color:rgba(255,255,255,.3);margin-top:.5rem;">▋ server running on :3000</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── API DEMO ── -->
+  <section id="api-demo" aria-labelledby="api-heading">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:2.5rem;padding-top:5rem;">
+        <p class="section-label">Live API Explorer</p>
+        <h2 id="api-heading" style="font-size:clamp(1.6rem,3vw,2.4rem);">Test the endpoints</h2>
+        <p style="max-width:50ch;margin:.5rem auto 0;">Click any button below to fire a real HTTP request and see the JSON response.</p>
+      </div>
+
+      <div class="demo-grid">
+
+        <div class="demo-card">
+          <div class="demo-card-head">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/users</span>
+          </div>
+          <div class="demo-card-body">
+            <p style="font-size:.88rem;margin-bottom:.9rem;">Fetch all users from the server.</p>
+            <button class="btn btn-primary btn-sm" onclick="testEndpoint('GET','/api/users','res-get-users')">Run →</button>
+            <div class="response-box" id="res-get-users"></div>
+          </div>
+        </div>
+
+        <div class="demo-card">
+          <div class="demo-card-head">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/users/1</span>
+          </div>
+          <div class="demo-card-body">
+            <p style="font-size:.88rem;margin-bottom:.9rem;">Fetch a single user by ID.</p>
+            <button class="btn btn-primary btn-sm" onclick="testEndpoint('GET','/api/users/1','res-get-one')">Run →</button>
+            <div class="response-box" id="res-get-one"></div>
+          </div>
+        </div>
+
+        <div class="demo-card">
+          <div class="demo-card-head">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/stats</span>
+          </div>
+          <div class="demo-card-body">
+            <p style="font-size:.88rem;margin-bottom:.9rem;">Get live dashboard statistics.</p>
+            <button class="btn btn-primary btn-sm" onclick="testEndpoint('GET','/api/stats','res-stats')">Run →</button>
+            <div class="response-box" id="res-stats"></div>
+          </div>
+        </div>
+
+        <div class="demo-card">
+          <div class="demo-card-head">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/users</span>
+          </div>
+          <div class="demo-card-body">
+            <p style="font-size:.88rem;margin-bottom:.9rem;">Create a test user via POST.</p>
+            <button class="btn btn-primary btn-sm" onclick="testPost()">Run →</button>
+            <div class="response-box" id="res-post"></div>
+          </div>
+        </div>
+
+        <div class="demo-card">
+          <div class="demo-card-head">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/users?role=admin</span>
+          </div>
+          <div class="demo-card-body">
+            <p style="font-size:.88rem;margin-bottom:.9rem;">Filter users by role query param.</p>
+            <button class="btn btn-primary btn-sm" onclick="testEndpoint('GET','/api/users?role=admin','res-filter')">Run →</button>
+            <div class="response-box" id="res-filter"></div>
+          </div>
+        </div>
+
+        <div class="demo-card">
+          <div class="demo-card-head">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/users/999</span>
+          </div>
+          <div class="demo-card-body">
+            <p style="font-size:.88rem;margin-bottom:.9rem;">Test 404 — user doesn't exist.</p>
+            <button class="btn btn-primary btn-sm" onclick="testEndpoint('GET','/api/users/999','res-404')">Run →</button>
+            <div class="response-box" id="res-404"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── USERS TABLE ── -->
+  <section id="users-section" style="padding:5rem 0;" aria-labelledby="users-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="section-label">Live Data</p>
+          <h2 id="users-heading">Users Management</h2>
+        </div>
+        <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;">
+          <div class="search-bar">
+            <input type="text" id="search-input" placeholder="Search users…" oninput="searchUsers(this.value)" aria-label="Search users" />
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="loadUsers()">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table aria-label="Users table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <tr><td colspan="6" class="empty-state">Loading users…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FORMS ── -->
+  <section id="forms-section" style="padding:5rem 0;background:var(--white);" aria-labelledby="forms-heading">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:2.5rem;">
+        <p class="section-label">API Integration</p>
+        <h2 id="forms-heading">Submit Data to the API</h2>
+        <p style="max-width:50ch;margin:.5rem auto 0;">These forms send real POST requests to the backend, with server-side validation.</p>
+      </div>
+      <div class="forms-grid">
+
+        <!-- Add User Form -->
+        <div class="form-card">
+          <h3>➕ Add New User</h3>
+          <div class="form-group">
+            <label for="new-name">Full Name *</label>
+            <input type="text" id="new-name" placeholder="e.g. Zara Ahmed" />
+          </div>
+          <div class="form-group">
+            <label for="new-email">Email Address *</label>
+            <input type="email" id="new-email" placeholder="e.g. zara@buildflow.com" />
+          </div>
+          <div class="form-group">
+            <label for="new-role">Role</label>
+            <select id="new-role">
+              <option value="viewer">Viewer</option>
+              <option value="editor">Editor</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="addUser()">Add User →</button>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="form-card">
+          <h3>📨 Contact Form</h3>
+          <div class="form-group">
+            <label for="c-name">Your Name *</label>
+            <input type="text" id="c-name" placeholder="Your full name" />
+          </div>
+          <div class="form-group">
+            <label for="c-email">Email Address *</label>
+            <input type="email" id="c-email" placeholder="your@email.com" />
+          </div>
+          <div class="form-group">
+            <label for="c-message">Message *</label>
+            <textarea id="c-message" placeholder="Write your message here (min 10 characters)…"></textarea>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="submitContact()">Send Message →</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Built for <strong>DecodeLabs</strong> Internship 2026 — Project 1 (Frontend) + Project 2 (Backend API) ⚡</p>
+</footer>
+
+<script>
+  // ─── CONFIG ─────────────────────────────────────────────
+  const API = '';  // same origin — empty string means relative URL
+
+  // ─── TOAST ──────────────────────────────────────────────
+  function showToast(message, type = 'success') {
+    const tc   = document.getElementById('toast-container');
+    const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+    const t    = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.textContent = `${icon} ${message}`;
+    tc.appendChild(t);
+    setTimeout(() => t.remove(), 3500);
+  }
+
+  // ─── API HELPER ──────────────────────────────────────────
+  async function apiFetch(method, path, body = null) {
+    const opts = {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const res  = await fetch(API + path, opts);
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  // ─── STATS ───────────────────────────────────────────────
+  async function loadStats() {
+    try {
+      const { data } = await apiFetch('GET', '/api/stats');
+      if (data.success) {
+        document.getElementById('stat-users').textContent    = data.data.totalUsers;
+        document.getElementById('stat-contacts').textContent = data.data.totalContacts;
+        document.getElementById('stat-admins').textContent   = data.data.roles.admin;
+        ['stat-users','stat-contacts','stat-admins'].forEach(id => {
+          document.getElementById(id).classList.remove('stat-loading');
+        });
+      }
+    } catch(e) { console.warn('Stats fetch failed', e); }
+  }
+
+  // ─── USERS TABLE ─────────────────────────────────────────
+  async function loadUsers(query = '') {
+    const tbody = document.getElementById('users-tbody');
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Loading…</td></tr>';
+    try {
+      const path = '/api/users' + (query ? `?search=${encodeURIComponent(query)}` : '');
+      const { data } = await apiFetch('GET', path);
+      if (!data.success || !data.data.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No users found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.data.map(u => `
+        <tr>
+          <td>#${u.id}</td>
+          <td><strong>${u.name}</strong></td>
+          <td>${u.email}</td>
+          <td><span class="role-badge role-${u.role}">${u.role}</span></td>
+          <td>${new Date(u.createdAt).toLocaleDateString()}</td>
+          <td>
+            <div class="td-actions">
+              <button class="btn btn-edit" onclick="openEdit(${u.id},'${u.name}','${u.email}','${u.role}')">Edit</button>
+              <button class="btn btn-danger" onclick="deleteUser(${u.id})">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    } catch(e) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Could not connect to API. Make sure server is running.</td></tr>';
+    }
+  }
+
+  let searchTimer;
+  function searchUsers(val) {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadUsers(val), 350);
+  }
+
+  // ─── ADD USER ────────────────────────────────────────────
+  async function addUser() {
+    const name  = document.getElementById('new-name').value.trim();
+    const email = document.getElementById('new-email').value.trim();
+    const role  = document.getElementById('new-role').value;
+
+    if (!name || !email) { showToast('Name and email are required', 'error'); return; }
+
+    const { ok, data } = await apiFetch('POST', '/api/users', { name, email, role });
+    if (ok) {
+      showToast(`User "${data.data.name}" added successfully!`);
+      document.getElementById('new-name').value  = '';
+      document.getElementById('new-email').value = '';
+      loadUsers();
+      loadStats();
+    } else {
+      showToast(data.message, 'error');
+    }
+  }
+
+  // ─── DELETE USER ─────────────────────────────────────────
+  async function deleteUser(id) {
+    if (!confirm(`Delete user #${id}? This cannot be undone.`)) return;
+    const { ok, data } = await apiFetch('DELETE', `/api/users/${id}`);
+    if (ok) {
+      showToast(`User deleted successfully`);
+      loadUsers();
+      loadStats();
+    } else {
+      showToast(data.message, 'error');
+    }
+  }
+
+  // ─── EDIT USER ───────────────────────────────────────────
+  function openEdit(id, name, email, role) {
+    document.getElementById('edit-id').value    = id;
+    document.getElementById('edit-name').value  = name;
+    document.getElementById('edit-email').value = email;
+    document.getElementById('edit-role').value  = role;
+    document.getElementById('edit-modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('edit-modal').classList.remove('open');
+  }
+
+  async function submitEdit() {
+    const id    = document.getElementById('edit-id').value;
+    const name  = document.getElementById('edit-name').value.trim();
+    const email = document.getElementById('edit-email').value.trim();
+    const role  = document.getElementById('edit-role').value;
+
+    const { ok, data } = await apiFetch('PUT', `/api/users/${id}`, { name, email, role });
+    if (ok) {
+      showToast('User updated successfully!');
+      closeModal();
+      loadUsers();
+    } else {
+      showToast(data.message, 'error');
+    }
+  }
+
+  // ─── CONTACT FORM ────────────────────────────────────────
+  async function submitContact() {
+    const name    = document.getElementById('c-name').value.trim();
+    const email   = document.getElementById('c-email').value.trim();
+    const message = document.getElementById('c-message').value.trim();
+
+    const { ok, data } = await apiFetch('POST', '/api/contact', { name, email, message });
+    if (ok) {
+      showToast('Message sent successfully!');
+      document.getElementById('c-name').value    = '';
+      document.getElementById('c-email').value   = '';
+      document.getElementById('c-message').value = '';
+      loadStats();
+    } else {
+      showToast(data.message, 'error');
+    }
+  }
+
+  // ─── API DEMO TESTER ────────────────────────────────────
+  async function testEndpoint(method, path, boxId) {
+    const box = document.getElementById(boxId);
+    box.classList.add('visible');
+    box.textContent = 'Fetching…';
+    try {
+      const { status, data } = await apiFetch(method, path);
+      box.textContent = `HTTP ${status}\n\n` + JSON.stringify(data, null, 2);
+    } catch(e) {
+      box.textContent = 'Error: Could not connect to API server.';
+    }
+  }
+
+  async function testPost() {
+    const payload = { name: 'Test User', email: `test${Date.now()}@demo.com`, role: 'viewer' };
+    const box = document.getElementById('res-post');
+    box.classList.add('visible');
+    box.textContent = 'Sending POST request…';
+    try {
+      const { status, data } = await apiFetch('POST', '/api/users', payload);
+      box.textContent = `HTTP ${status}\n\n` + JSON.stringify(data, null, 2);
+      if (data.success) { loadUsers(); loadStats(); }
+    } catch(e) {
+      box.textContent = 'Error: Could not connect to API server.';
+    }
+  }
+
+  // ─── HAMBURGER ───────────────────────────────────────────
+  const hamburger  = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  hamburger.addEventListener('click', () => {
+    const open = mobileMenu.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', open);
+  });
+
+  function closeMobile() {
+    mobileMenu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModal(); closeMobile(); }
+  });
+
+  document.getElementById('edit-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ─── SCROLL HEADER ───────────────────────────────────────
+  window.addEventListener('scroll', () => {
+    document.getElementById('site-header').classList.toggle('scrolled', window.scrollY > 60);
+  }, { passive: true });
+
+  // ─── SCROLL REVEAL ───────────────────────────────────────
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity   = '1';
+        e.target.style.transform = 'translateY(0)';
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.demo-card, .form-card').forEach((el, i) => {
+    el.style.opacity   = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = `opacity .5s ease ${i*70}ms, transform .5s ease ${i*70}ms`;
+    observer.observe(el);
+  });
+
+  // ─── INIT ────────────────────────────────────────────────
+  loadUsers();
+  loadStats();
+</script>
+
+</body>
+</html>
